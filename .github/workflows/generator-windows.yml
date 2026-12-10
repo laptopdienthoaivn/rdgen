@@ -675,6 +675,21 @@ jobs:
         with:
           name: topmostwindow-artifacts
           path: "./rustdesk"
+
+      - name: Stage privacy broker exe (fix MSI privacy mode)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          # Privacy mode injects WindowInjection.dll into a surrogate host
+          # process named RuntimeBroker_rustdesk.exe (a copy of Windows'
+          # C:\Windows\System32\RuntimeBroker.exe). RustDesk normally creates
+          # this at runtime, but writing it into the install dir (Program Files)
+          # needs elevation the non-elevated UI lacks -> privacy fails with
+          # "cannot find the file specified (os error 2)". Bundling it into
+          # ./rustdesk ships it in both the portable pack and the MSI; the
+          # service still refreshes it to the machine-local copy when elevated.
+          Copy-Item "$env:WINDIR\System32\RuntimeBroker.exe" "./rustdesk/RuntimeBroker_rustdesk.exe" -Force
+          Get-Item "./rustdesk/RuntimeBroker_rustdesk.exe" | Select-Object Name,Length
       
       - name: zip dlls
         continue-on-error: true
