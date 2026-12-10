@@ -18,6 +18,11 @@ on:
         required: false
         default: ''
         type: string
+      config_file:
+        description: 'config file in imeifile/ (secrets.json = public server, secrets-selfhost.json = self-host)'
+        required: false
+        default: 'secrets.json'
+        type: string
 
 
 env:
@@ -96,9 +101,13 @@ jobs:
         
       - name: Load Secrets (standalone)
         shell: python
+        env:
+          CONFIG_FILE: ${{ inputs.config_file }}
         run: |
           import json, os
-          p = os.path.join(os.environ['GITHUB_WORKSPACE'], 'imeifile', 'secrets.json')
+          cfg = os.environ.get('CONFIG_FILE') or 'secrets.json'
+          p = os.path.join(os.environ['GITHUB_WORKSPACE'], 'imeifile', cfg)
+          print(f"Using config: {cfg}")
           with open(p, encoding='utf-8') as f:
               secrets = json.load(f)
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env_file:
